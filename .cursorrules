@@ -1,0 +1,52 @@
+# EcoVisionary — Project Rules
+
+## What this project is
+A website for a children-led climate/tree-planting organization: they grow trees/plants
+in a garden + greenhouse, sell some, and offer "sponsor a tree" donations. Domain:
+ecovisionary.so. Audience includes minors — see Content & Safety rules below.
+
+## Stack (do not introduce alternatives without asking)
+- Next.js 15, App Router, TypeScript, all files in /src
+- Tailwind CSS + shadcn/ui components only — no other component libraries
+- Sanity.io for CMS content (plants, blog posts, team bios, sponsorship tiers)
+- Supabase (Postgres) for orders + the public impact counter
+- WaafiPay Hosted Payment Page (HPP) for all payments — both one-time purchases
+  and sponsorships. No Stripe yet; keep payment logic behind a `PaymentProvider`
+  interface in /src/lib/payments so a provider can be added later without touching
+  page code.
+- Resend for transactional email
+- Deployed on Vercel
+
+## Design direction
+- Earthy/organic but crisp — not cartoonish, not sterile. Warm neutral background,
+  greens/browns as primary palette, one accent color for CTAs.
+- Real photography over illustration where possible; illustration only for
+  icons/decorative elements.
+- Fully responsive, mobile-first. Test every component at 375px, 768px, 1280px.
+- Use next/image for all images, never a raw <img> tag.
+- All interactive elements need visible focus states (accessibility).
+
+## Code conventions
+- Server Components by default; add "use client" only when a component needs
+  interactivity/state.
+- Data fetching for Sanity content happens in Server Components or route handlers,
+  never client-side fetch for content that doesn't change per-user.
+- All API routes live in /src/app/api/*/route.ts
+- Environment variables: read via process.env only inside server-side files (route
+  handlers, server components, /src/lib). Never expose secret keys to the client.
+- No `any` types. If a type is genuinely unknown, define it explicitly.
+- Keep components small and colocated: /src/components/[feature]/ComponentName.tsx
+
+## Content & safety rules (non-negotiable)
+- Never collect personal data directly from children through any form on this site.
+- Team/kid bios: first name only, no last names, no identifying location details,
+  no direct contact info displayed publicly.
+- All checkout/payment flows must go through WaafiPay's hosted page — never build
+  a custom form that collects card or wallet numbers directly on our own pages.
+
+## Working process
+- Follow TASKS.md — implement exactly one task per turn, nothing more.
+- After implementing a task, run `npm run build` and `npm run lint` and fix all
+  errors before considering the task done.
+- Mark completed tasks with [x] in TASKS.md and add a short note of what changed.
+- Don't refactor unrelated code while completing a task unless it's broken.
