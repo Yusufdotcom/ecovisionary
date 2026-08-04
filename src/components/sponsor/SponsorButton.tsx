@@ -17,6 +17,7 @@ export function SponsorButton({ tier }: SponsorButtonProps) {
   const [frequency, setFrequency] = useState<IntendedFrequency>("one_time");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const groupName = `sponsor-frequency-${tier.id}`;
 
   async function onSponsor() {
     setError(null);
@@ -54,33 +55,32 @@ export function SponsorButton({ tier }: SponsorButtonProps) {
 
   return (
     <div className="w-full space-y-3">
-      <fieldset className="space-y-2">
+      <fieldset className="space-y-2" disabled={pending}>
         <legend className="text-sm font-medium text-foreground">
           How often would you like to sponsor?
         </legend>
-        <div
-          className="grid grid-cols-2 gap-2"
-          role="radiogroup"
-          aria-label="Sponsorship frequency"
-        >
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {FREQUENCY_OPTIONS.map((option) => {
             const selected = frequency === option.value;
             return (
-              <button
+              <label
                 key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                disabled={pending}
-                onClick={() => setFrequency(option.value)}
                 className={
                   selected
-                    ? "rounded-lg border border-primary bg-primary/10 px-3 py-2 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    : "rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    ? "flex cursor-pointer items-center gap-2 rounded-lg border border-primary bg-primary/10 px-3 py-2 text-sm font-medium text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                    : "flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground hover:border-primary/40 hover:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring"
                 }
               >
+                <input
+                  type="radio"
+                  name={groupName}
+                  value={option.value}
+                  checked={selected}
+                  onChange={() => setFrequency(option.value)}
+                  className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                />
                 {option.label}
-              </button>
+              </label>
             );
           })}
         </div>

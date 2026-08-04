@@ -46,7 +46,10 @@ export function TeamMemberCard({
           {member.firstName}
         </CardTitle>
         <CardDescription
-          className={cn("font-medium text-primary", isSmall && "text-xs")}
+          className={cn(
+            "font-medium text-primary",
+            isSmall && "line-clamp-2 text-xs"
+          )}
         >
           {member.role}
         </CardDescription>

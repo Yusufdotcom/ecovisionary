@@ -1,9 +1,6 @@
 import { randomUUID } from "crypto";
 
-import {
-  computeNextContactDate,
-  type IntendedFrequency,
-} from "@/lib/frequency";
+import { createPendingOrder } from "@/lib/orders";
 import type {
   CreatePurchaseInput,
   CreatePurchaseResult,
@@ -11,7 +8,6 @@ import type {
   WaafiPayWebhookPayload,
   WebhookVerificationInput,
 } from "@/lib/payments/types";
-import { getSupabaseAdmin } from "@/lib/supabase";
 
 const USSD_TEMPLATE = "*712*612***XX*{amount}#";
 
@@ -48,43 +44,23 @@ export class ManualMobileMoneyProvider implements PaymentProvider {
     const requestId = randomUUID();
     const ussdCode = buildUssdCode(input.amount);
 
-    const intendedFrequency: IntendedFrequency =
-      orderType === "sponsorship"
-        ? (input.intendedFrequency ?? "one_time")
-        : "one_time";
-    const nextContactDate = computeNextContactDate(intendedFrequency);
-    const outreachComplete = intendedFrequency === "one_time";
+    const order = await createPendingOrder({
+      type: orderType,
+      itemRef,
+      amount: input.amount,
+      currency: input.currency,
+      referenceId: input.referenceId,
+      description: input.description ?? null,
+      intendedFrequency: input.intendedFrequency,
+      status: "pending_manual_verification",
+    });
 
-    const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase
-      .from("orders")
-      .insert({
-        type: orderType,
-        item_ref: itemRef,
-        amount: input.amount,
-        currency: input.currency,
-        status: "pending_manual_verification",
-        reference_id: input.referenceId,
-        description: input.description ?? null,
-        intended_frequency: intendedFrequency,
-        next_contact_date: nextContactDate,
-        outreach_complete: outreachComplete,
-      })
-      .select("id, reference_id")
-      .single();
-
-    if (error || !data) {
-      throw new Error(
-        `Failed to create manual payment order: ${error?.message ?? "unknown error"}`
-      );
-    }
-
-    const instructionsPath = `/checkout/manual-instructions?orderId=${encodeURIComponent(data.id)}`;
+    const instructionsPath = `/checkout/manual-instructions?orderId=${encodeURIComponent(order.id)}`;
 
     return {
       hppUrl: `${siteOrigin()}${instructionsPath}`,
-      orderId: data.id,
-      referenceId: data.reference_id,
+      orderId: order.id,
+      referenceId: order.reference_id,
       requestId,
       manualInstructions: {
         paymentNumber,

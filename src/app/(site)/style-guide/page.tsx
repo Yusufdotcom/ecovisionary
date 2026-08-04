@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 
 import { BrandLockup } from "@/components/layout/BrandLockup";
@@ -12,6 +13,11 @@ import {
 } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
+
+export const metadata: Metadata = {
+  title: "Style guide",
+  robots: { index: false, follow: false },
+};
 
 const brandSwatches = [
   { name: "primary", hex: "#3E6606", className: "bg-primary" },

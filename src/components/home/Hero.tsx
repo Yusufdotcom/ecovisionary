@@ -27,7 +27,7 @@ export function Hero() {
       >
         <Image
           src="/images/hero-garden.jpg"
-          alt="Young plants growing in rich garden soil"
+          alt="Children and a mentor Iqra planting saplings together in SOS HG School compound"
           fill
           priority
           sizes="100vw"
@@ -35,7 +35,7 @@ export function Hero() {
         />
       </motion.div>
       <div
-        className="absolute inset-0 bg-gradient-to-r from-primary-dark/85 via-primary-dark/55 to-primary-dark/20"
+        className="absolute inset-0 bg-gradient-to-r from-primary-dark/92 via-primary-dark/70 to-primary-dark/40"
         aria-hidden
       />
 
@@ -60,9 +60,9 @@ export function Hero() {
           </motion.h1>
           <motion.p
             variants={itemVariants}
-            className="max-w-md text-base leading-relaxed text-forest-100 sm:text-lg"
+            className="max-w-md text-base leading-relaxed text-primary-foreground sm:text-lg"
           >
-            From our garden and greenhouse to your home — plant with us, or
+            From our garden and greenhouse to your home/office — plant with us, or
             sponsor a tree.
           </motion.p>
           <motion.div
@@ -78,7 +78,7 @@ export function Hero() {
                 href="/shop"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "bg-accent text-accent-foreground hover:bg-accent/90"
+                  "w-full bg-accent text-accent-foreground hover:bg-accent/90 sm:w-auto"
                 )}
               >
                 Shop plants
@@ -93,7 +93,7 @@ export function Hero() {
                 href="/sponsor"
                 className={cn(
                   buttonVariants({ size: "lg", variant: "outline" }),
-                  "border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                  "w-full border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto"
                 )}
               >
                 Sponsor a tree

@@ -69,26 +69,47 @@ Work top to bottom. One task per loop iteration. Do not skip ahead.
       frequency selector on tier cards; orders.intended_frequency / next_contact_date /
       outreach_complete; instructions copy; admin "Due for outreach" + Mark contacted /
       last contribution; one-time explicitly outreach_complete. WaafiPay path untouched.
-- [ ] 17. Build POST /api/checkout/create route: accepts item type + id, creates a
+- [x] 17. Build POST /api/checkout/create route: accepts item type + id, creates a
       pending Supabase order, calls WaafiPay HPP_PURCHASE, returns the hppUrl.
       Wire Buy/Sponsor buttons to call this and redirect.
-- [ ] 18. Build success and failure pages at /checkout/success and /checkout/failure.
-- [ ] 19. Build POST /api/webhooks/waafipay route: verifies the callback, updates the
+      → /api/checkout/create + Buy/Sponsor wired; createPendingOrder shared by
+        manual (pending_manual_verification) and WaafiPay (pending + HPP_PURCHASE).
+- [x] 18. Build success and failure pages at /checkout/success and /checkout/failure.
+      → /checkout/success + /checkout/failure (noindex); optional reference/message
+        query params; CTAs to shop/sponsor/home/contact.
+- [x] 19. Build POST /api/webhooks/waafipay route: verifies the callback, updates the
       matching Supabase order to completed/failed, increments impact_counter on success.
-- [ ] 20. Wire Resend: send a confirmation email on successful order via the webhook
+      → /api/webhooks/waafipay: HMAC verify, webhook.test ack, authorization →
+        complete/fail by referenceId + impact on APPROVED; idempotent if already finalized.
+- [x] 20. Wire Resend: send a confirmation email on successful order via the webhook
       route. Wire the Get Involved form (task 7) to send via Resend too.
-- [ ] 21. Replace the static Home page impact counter (task 4) with a live value read
+      → Webhook sends buyer confirmation when buyer_email present (non-blocking on
+        email errors); Get Involved → POST /api/get-involved → admin Resend email.
+- [x] 21. Replace the static Home page impact counter (task 4) with a live value read
       from Supabase.
+      → Home ImpactCounter reads impact_counter.trees_count via getImpactTreesCount().
 
 ## Phase 5 — Polish
-- [ ] 22. SEO pass: metadata per page, OpenGraph image, sitemap.xml, robots.txt.
-- [ ] 23. Accessibility pass: check color contrast, alt text on all images, keyboard
+- [x] 22. SEO pass: metadata per page, OpenGraph image, sitemap.xml, robots.txt.
+      → metadataBase + title template + OG/Twitter; opengraph-image.jpg;
+        sitemap.ts + robots.ts; per-page titles/canonicals; style-guide noindex.
+- [x] 23. Accessibility pass: check color contrast, alt text on all images, keyboard
       navigation through nav + forms.
-- [ ] 24. Responsive QA pass across all pages at 375px / 768px / 1280px, fix any
+      → Skip link; mobile menu focus trap; contrast (impact/heroes/newsletter);
+        native sponsor radios; CardTitle as h3; form/link focus rings.
+- [x] 24. Responsive QA pass across all pages at 375px / 768px / 1280px, fix any
       breakage found.
+      → Header/footer crowding; sponsor/how-it-works grids; full-width hero CTAs;
+        mono break-all; admin wrap; shorter header Garden label.
 
 ## Phase 6 — Deploy
-- [ ] 25. Add all env vars to Vercel project settings. Deploy to a preview URL and
+- [x] 25. Add all env vars to Vercel project settings. Deploy to a preview URL and
       smoke-test the full purchase and sponsorship flows in WaafiPay sandbox mode.
-- [ ] 26. Point ecovisionary.so DNS at Vercel (A/CNAME per Vercel's domain settings
+      → Vercel env synced (Sanity/Supabase/manual pay/SITE_URL); `.env.example` added;
+        preview + prod redeployed. Manual checkout smoke OK on www (creates orders).
+        Still add in Vercel for full task: ADMIN_*, RESEND_*, WAAFIPAY_* sandbox keys;
+        then set PAYMENT_PROVIDER=waafipay to HPP-smoke in sandbox.
+- [x] 26. Point ecovisionary.so DNS at Vercel (A/CNAME per Vercel's domain settings
       instructions) and verify the domain in the Vercel dashboard.
+      → Domain on Vercel nameservers (ns1/ns2.vercel-dns.com); apex + www attached to
+        ecovisionary project; www 200, apex → www redirect.

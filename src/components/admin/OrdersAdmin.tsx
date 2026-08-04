@@ -89,8 +89,8 @@ export function OrdersAdmin({
           href="/admin/orders"
           className={
             tab === "pending"
-              ? "rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-              : "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              ? "rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              : "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           }
         >
           Pending verification ({pendingOrders.length})
@@ -99,8 +99,8 @@ export function OrdersAdmin({
           href="/admin/orders?tab=outreach"
           className={
             tab === "outreach"
-              ? "rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-              : "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              ? "rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              : "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           }
         >
           Due for outreach ({outreachOrders.length})
@@ -129,7 +129,7 @@ export function OrdersAdmin({
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-2 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-heading text-lg font-semibold text-foreground">
+                    <p className="break-all font-heading text-lg font-semibold text-foreground">
                       {order.reference_id}
                     </p>
                     {order.type === "sponsorship" ||
@@ -234,6 +234,7 @@ export function OrdersAdmin({
                         onClick={() =>
                           runAction(order.id, "last_contribution")
                         }
+                        className="h-auto whitespace-normal text-left"
                       >
                         This is their last contribution
                       </Button>

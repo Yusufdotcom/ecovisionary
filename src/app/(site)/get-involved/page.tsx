@@ -6,9 +6,10 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 
 export const metadata: Metadata = {
-  title: "Get Involved | EcoVisionary",
+  title: "Get Involved",
   description:
     "Volunteer or partner with EcoVisionary. Adult interest form for supporters who want to help the garden and greenhouse grow.",
+  alternates: { canonical: "/get-involved" },
 };
 
 export default function GetInvolvedPage() {

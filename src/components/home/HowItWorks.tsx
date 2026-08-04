@@ -54,7 +54,7 @@ export function HowItWorks() {
         </div>
 
         <motion.ul
-          className="mt-10 grid list-none gap-6 p-0 md:grid-cols-3"
+          className="mt-10 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"

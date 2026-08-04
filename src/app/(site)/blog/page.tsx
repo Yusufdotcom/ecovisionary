@@ -5,9 +5,10 @@ import { PostList } from "@/components/blog/PostList";
 import { getPosts } from "@/sanity/lib/posts";
 
 export const metadata: Metadata = {
-  title: "Blog | EcoVisionary",
+  title: "Blog",
   description:
     "Stories from the EcoVisionary garden and greenhouse — planting days, climate learning, and community updates.",
+  alternates: { canonical: "/blog" },
 };
 
 export default async function BlogPage() {

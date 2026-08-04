@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
@@ -37,14 +37,14 @@ function DesktopNavLink({
       <Link
         href={href}
         className={cn(
-          "relative block rounded-md px-2.5 py-2 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          "relative block rounded-md px-2 py-2 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
           isActive && "font-medium"
         )}
       >
         {label}
         <motion.span
           aria-hidden
-          className="absolute inset-x-2.5 bottom-1 h-px origin-left bg-primary"
+          className="absolute inset-x-2 bottom-1 h-px origin-left bg-primary"
           initial={false}
           animate={{ scaleX: on ? 1 : 0, opacity: on ? 1 : 0 }}
           transition={{ duration: reduced ? 0 : 0.25, ease: easeOut }}
@@ -76,17 +76,68 @@ function GetInvolvedCta({
   );
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [menuPathname, setMenuPathname] = useState(pathname);
   const menuId = useId();
   const reduced = useReducedMotion();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
+
+  // Close the mobile menu when the route changes (e.g. browser back).
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    if (open) setOpen(false);
+  }
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (wasOpenRef.current) {
+        menuButtonRef.current?.focus();
+      }
+      wasOpenRef.current = false;
+      return;
+    }
+
+    wasOpenRef.current = true;
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    const getFocusable = () =>
+      Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => !el.hasAttribute("disabled") && el.tabIndex !== -1
+      );
+
+    const focusable = getFocusable();
+    focusable[0]?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const items = getFocusable();
+      if (items.length === 0) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -104,7 +155,7 @@ export function Header() {
         <BrandLockup
           variant="light"
           showTagline
-          className="max-w-[min(100%,18rem)] shrink-0 sm:max-w-none"
+          className="min-w-0 max-w-[min(100%,12rem)] sm:max-w-[min(100%,18rem)] xl:max-w-none"
         />
 
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
@@ -133,6 +184,7 @@ export function Header() {
           <GetInvolvedCta className="hidden sm:inline-flex" />
 
           <Button
+            ref={menuButtonRef}
             type="button"
             variant="outline"
             size="icon"
@@ -150,8 +202,12 @@ export function Header() {
       <AnimatePresence initial={false}>
         {open ? (
           <motion.div
+            ref={panelRef}
             id={menuId}
             key="mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
             className="overflow-hidden border-t border-border bg-background xl:hidden"
             initial={
               reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }

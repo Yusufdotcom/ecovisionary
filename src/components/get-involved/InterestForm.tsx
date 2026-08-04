@@ -40,7 +40,9 @@ const fieldClassName = cn(
 
 export function InterestForm() {
   const [form, setForm] = useState<FormState>(initialState);
+  const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   function updateField<K extends keyof FormState>(
     key: K,
@@ -48,22 +50,43 @@ export function InterestForm() {
   ) {
     setForm((current) => ({ ...current, [key]: value }));
     setSubmitted(false);
+    setError(null);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form.isAdult) return;
+    if (!form.isAdult || pending) return;
 
-    console.log("Get Involved interest form submission:", {
-      name: form.name,
-      email: form.email,
-      interest: form.interest,
-      organization: form.organization || undefined,
-      message: form.message,
-    });
+    setPending(true);
+    setError(null);
+    setSubmitted(false);
 
-    setSubmitted(true);
-    setForm(initialState);
+    try {
+      const response = await fetch("/api/get-involved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          interest: form.interest,
+          organization: form.organization.trim() || undefined,
+          message: form.message.trim(),
+          isAdult: form.isAdult,
+        }),
+      });
+
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        throw new Error(data.error ?? "Could not send your interest form");
+      }
+
+      setSubmitted(true);
+      setForm(initialState);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send form");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -90,6 +113,7 @@ export function InterestForm() {
               onChange={(e) => updateField("name", e.target.value)}
               className={fieldClassName}
               placeholder="Your name"
+              disabled={pending}
             />
           </label>
 
@@ -104,6 +128,7 @@ export function InterestForm() {
               onChange={(e) => updateField("email", e.target.value)}
               className={fieldClassName}
               placeholder="you@example.com"
+              disabled={pending}
             />
           </label>
 
@@ -117,7 +142,8 @@ export function InterestForm() {
                   value="volunteer"
                   checked={form.interest === "volunteer"}
                   onChange={() => updateField("interest", "volunteer")}
-                  className="size-4 accent-primary"
+                  className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  disabled={pending}
                 />
                 Volunteer
               </label>
@@ -128,7 +154,8 @@ export function InterestForm() {
                   value="partner"
                   checked={form.interest === "partner"}
                   onChange={() => updateField("interest", "partner")}
-                  className="size-4 accent-primary"
+                  className="size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  disabled={pending}
                 />
                 Partner with us
               </label>
@@ -150,6 +177,7 @@ export function InterestForm() {
                 onChange={(e) => updateField("organization", e.target.value)}
                 className={fieldClassName}
                 placeholder="Organization name"
+                disabled={pending}
               />
             </label>
           ) : null}
@@ -164,6 +192,7 @@ export function InterestForm() {
               onChange={(e) => updateField("message", e.target.value)}
               className={cn(fieldClassName, "h-auto min-h-28 resize-y py-2")}
               placeholder="Tell us how you'd like to help"
+              disabled={pending}
             />
           </label>
 
@@ -174,7 +203,8 @@ export function InterestForm() {
               checked={form.isAdult}
               onChange={(e) => updateField("isAdult", e.target.checked)}
               required
-              className="mt-1 size-4 accent-primary"
+              className="mt-1 size-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              disabled={pending}
             />
             <span>
               I confirm I am an adult (18+) submitting this interest form for
@@ -182,17 +212,27 @@ export function InterestForm() {
             </span>
           </label>
 
-          <Button type="submit" size="lg" className="w-full sm:w-auto">
-            Send interest
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full sm:w-auto"
+            disabled={pending || !form.isAdult}
+          >
+            {pending ? "Sending…" : "Send interest"}
           </Button>
+
+          {error ? (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          ) : null}
 
           {submitted ? (
             <p
               className="rounded-md bg-muted px-3 py-2 text-sm"
               role="status"
             >
-              Thanks — your interest was logged in the browser console for now.
-              Email delivery comes later.
+              Thanks — we received your interest and will be in touch by email.
             </p>
           ) : null}
         </form>

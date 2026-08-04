@@ -5,9 +5,12 @@ import { contactDetails } from "@/data/faq";
 
 export function ContactDetails() {
   return (
-    <aside className="space-y-8">
+    <aside className="space-y-8" aria-labelledby="contact-details-heading">
       <div className="space-y-3">
-        <h2 className="font-heading text-2xl font-semibold tracking-tight">
+        <h2
+          id="contact-details-heading"
+          className="font-heading text-2xl font-semibold tracking-tight"
+        >
           Reach us
         </h2>
         <p className="text-muted-foreground">{contactDetails.note}</p>

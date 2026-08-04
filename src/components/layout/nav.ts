@@ -13,7 +13,7 @@ export const navLinks = [
 /** Header text links — Shop/Sponsor live in page CTAs; Get Involved is a CTA button. */
 export const headerNavLinks = [
   { href: "/", label: "Home" },
-  { href: "/garden", label: "Garden & Greenhouse" },
+  { href: "/garden", label: "Garden" },
   { href: "/impact", label: "Our Impact" },
   { href: "/blog", label: "Blog" },
   { href: "/team", label: "Team" },

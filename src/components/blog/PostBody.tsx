@@ -57,7 +57,7 @@ const components: PortableTextComponents = {
       return (
         <a
           href={href}
-          className="font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="break-words font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           {...(external
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}
@@ -72,8 +72,8 @@ const components: PortableTextComponents = {
       if (!value?.asset) return null;
       const alt =
         typeof value.alt === "string" && value.alt.trim()
-          ? value.alt
-          : "Blog post image";
+          ? value.alt.trim()
+          : "";
       const src = urlForImage(value).width(1400).height(900).fit("max").url();
 
       return (

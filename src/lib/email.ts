@@ -66,7 +66,7 @@ export async function sendBuyerOrderConfirmationEmail(input: {
     text: [
       "Thank you for supporting EcoVisionary.",
       "",
-      "We've confirmed your mobile money payment.",
+      "We've confirmed your payment.",
       `Reference: ${input.referenceId}`,
       `Amount: ${input.amount} ${input.currency}`,
       "",
@@ -76,5 +76,42 @@ export async function sendBuyerOrderConfirmationEmail(input: {
 
   if (error) {
     throw new Error(`Resend buyer email failed: ${error.message}`);
+  }
+}
+
+export async function sendGetInvolvedInterestEmail(input: {
+  name: string;
+  email: string;
+  interest: "volunteer" | "partner";
+  organization?: string;
+  message: string;
+}): Promise<void> {
+  const adminEmail = requireEnv("ADMIN_EMAIL");
+  const resend = getResend();
+  const interestLabel =
+    input.interest === "partner" ? "Partner" : "Volunteer";
+
+  const { error } = await resend.emails.send({
+    from: fromAddress(),
+    to: adminEmail,
+    replyTo: input.email,
+    subject: `Get Involved: ${interestLabel} interest from ${input.name}`,
+    text: [
+      "New Get Involved interest form submission (adult confirmed).",
+      "",
+      `Name: ${input.name}`,
+      `Email: ${input.email}`,
+      `Interest: ${interestLabel}`,
+      input.organization
+        ? `Organization: ${input.organization}`
+        : "Organization: —",
+      "",
+      "Message:",
+      input.message,
+    ].join("\n"),
+  });
+
+  if (error) {
+    throw new Error(`Resend get-involved email failed: ${error.message}`);
   }
 }

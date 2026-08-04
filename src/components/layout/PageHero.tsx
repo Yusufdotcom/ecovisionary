@@ -61,7 +61,7 @@ export function PageHero({
         />
       </motion.div>
       <div
-        className="absolute inset-0 bg-gradient-to-t from-primary-dark/90 via-primary-dark/55 to-primary-dark/30"
+        className="absolute inset-0 bg-gradient-to-t from-primary-dark/95 via-primary-dark/70 to-primary-dark/45"
         aria-hidden
       />
 
@@ -79,7 +79,7 @@ export function PageHero({
         >
           <motion.p
             variants={itemVariants}
-            className="font-heading text-sm font-semibold tracking-[0.18em] text-sun-300 uppercase sm:text-base"
+            className="font-heading text-sm font-semibold tracking-[0.18em] text-sun-200 uppercase sm:text-base"
           >
             {eyebrow}
           </motion.p>
@@ -91,14 +91,14 @@ export function PageHero({
           </motion.h1>
           <motion.p
             variants={itemVariants}
-            className="max-w-lg text-base leading-relaxed text-forest-100 sm:text-lg"
+            className="max-w-lg text-base leading-relaxed text-primary-foreground sm:text-lg"
           >
             {description}
           </motion.p>
           {primaryCta || secondaryCta ? (
             <motion.div
               variants={itemVariants}
-              className="flex flex-wrap gap-3 pt-1"
+              className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap"
             >
               {primaryCta ? (
                 primaryCta.href.startsWith("#") ? (
@@ -106,7 +106,7 @@ export function PageHero({
                     href={primaryCta.href}
                     className={cn(
                       buttonVariants({ size: "lg" }),
-                      "bg-accent text-accent-foreground hover:bg-accent/90"
+                      "w-full bg-accent text-accent-foreground hover:bg-accent/90 sm:w-auto"
                     )}
                   >
                     {primaryCta.label}
@@ -116,7 +116,7 @@ export function PageHero({
                     href={primaryCta.href}
                     className={cn(
                       buttonVariants({ size: "lg" }),
-                      "bg-accent text-accent-foreground hover:bg-accent/90"
+                      "w-full bg-accent text-accent-foreground hover:bg-accent/90 sm:w-auto"
                     )}
                   >
                     {primaryCta.label}
@@ -128,7 +128,7 @@ export function PageHero({
                   href={secondaryCta.href}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
-                    "border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                    "w-full border-primary-foreground/50 bg-primary-dark/50 text-primary-foreground hover:bg-primary-dark/70 hover:text-primary-foreground sm:w-auto"
                   )}
                 >
                   {secondaryCta.label}

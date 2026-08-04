@@ -54,7 +54,7 @@ export function BrandLockup({
           {showTagline ? (
             <span
               className={cn(
-                "max-w-[14rem] text-[0.7rem] leading-snug text-pretty sm:max-w-xs sm:text-xs",
+                "hidden max-w-[14rem] text-[0.7rem] leading-snug text-pretty sm:block sm:max-w-xs sm:text-xs",
                 isDark ? "text-forest-200" : "text-muted-foreground"
               )}
             >

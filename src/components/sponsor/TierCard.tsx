@@ -22,8 +22,10 @@ export function TierCard({ tier }: TierCardProps) {
           Manual mobile money · one charge at a time
         </CardDescription>
         <div className="flex items-start justify-between gap-3">
-          <CardTitle className="font-heading text-2xl">{tier.name}</CardTitle>
-          <p className="shrink-0 font-heading text-2xl font-semibold text-foreground">
+          <CardTitle className="min-w-0 font-heading text-2xl text-balance break-words">
+            {tier.name}
+          </CardTitle>
+          <p className="shrink-0 font-heading text-xl font-semibold text-foreground sm:text-2xl">
             {formatPrice(tier.amount)}
           </p>
         </div>

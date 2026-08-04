@@ -13,7 +13,7 @@ import {
 import { getOrderById } from "@/lib/orders";
 
 export const metadata: Metadata = {
-  title: "Complete mobile money payment | EcoVisionary",
+  title: "Complete mobile money payment",
   description:
     "Pay via mobile money using our USSD instructions, then submit your confirmation code for verification.",
   robots: { index: false, follow: false },
@@ -95,19 +95,19 @@ export default async function ManualInstructionsPage({ searchParams }: PageProps
               </div>
               <div>
                 <dt className="font-medium text-foreground">Pay to number</dt>
-                <dd className="mt-1 font-mono text-base text-foreground">
+                <dd className="mt-1 break-all font-mono text-base text-foreground">
                   {paymentNumber}
                 </dd>
               </div>
               <div>
                 <dt className="font-medium text-foreground">USSD</dt>
-                <dd className="mt-1 font-mono text-base text-foreground">
+                <dd className="mt-1 break-all font-mono text-base text-foreground">
                   {ussdCode}
                 </dd>
               </div>
               <div>
                 <dt className="font-medium text-foreground">Order reference</dt>
-                <dd className="mt-1 font-mono text-foreground">
+                <dd className="mt-1 break-all font-mono text-foreground">
                   {order.reference_id}
                 </dd>
               </div>
@@ -130,7 +130,7 @@ export default async function ManualInstructionsPage({ searchParams }: PageProps
             Need help?{" "}
             <Link
               href="/contact"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               Contact us
             </Link>

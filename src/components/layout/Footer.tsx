@@ -88,14 +88,14 @@ export function Footer() {
       viewport={{ once: true, amount: 0.15 }}
       transition={reduced ? { duration: 0 } : revealTransition}
     >
-      <Container className="grid gap-10 py-section-sm md:grid-cols-[1.2fr_1fr_1fr]">
-        <div className="space-y-4">
+      <Container className="grid gap-10 py-section-sm md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr]">
+        <div className="min-w-0 space-y-4 md:col-span-2 lg:col-span-1">
           <BrandLockup variant="dark" showTagline />
           <p className="max-w-sm text-sm leading-relaxed text-forest-200">
             From our garden and greenhouse to your home — plant with us, or
             sponsor a tree.
           </p>
-          <ul className="flex items-center gap-2">
+          <ul className="flex flex-wrap items-center gap-2">
             {socialLinks.map((social) => {
               const Icon = socialIcons[social.icon];
               return (
@@ -115,7 +115,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <h2 className="font-heading text-lg font-medium text-white">
             Explore
           </h2>
@@ -133,7 +133,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <h2 className="font-heading text-lg font-medium text-white">
             Newsletter
           </h2>

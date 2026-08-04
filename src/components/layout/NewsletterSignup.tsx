@@ -18,7 +18,7 @@ export function NewsletterSignup() {
           name="email"
           autoComplete="email"
           placeholder="you@example.com"
-          className="h-10 w-full rounded-md border border-forest-700 bg-forest-800 px-3 text-sm text-white placeholder:text-forest-400 focus-visible:border-sun-400 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sun-400/40"
+          className="h-10 w-full rounded-md border border-forest-700 bg-forest-800 px-3 text-sm text-white placeholder:text-forest-200 focus-visible:border-sun-400 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-sun-400/40"
         />
       </label>
       <Button

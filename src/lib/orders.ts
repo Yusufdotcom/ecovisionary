@@ -1,6 +1,55 @@
-import type { OrderRow, OrderStatus } from "@/lib/database.types";
-import { advanceNextContactDate } from "@/lib/frequency";
+import type { OrderRow, OrderStatus, OrderType } from "@/lib/database.types";
+import {
+  advanceNextContactDate,
+  computeNextContactDate,
+  type IntendedFrequency,
+} from "@/lib/frequency";
 import { getSupabaseAdmin } from "@/lib/supabase";
+
+export async function createPendingOrder(input: {
+  type: OrderType;
+  itemRef: string;
+  amount: number;
+  currency: string;
+  referenceId: string;
+  description?: string | null;
+  intendedFrequency?: IntendedFrequency;
+  status?: Extract<OrderStatus, "pending" | "pending_manual_verification">;
+}): Promise<Pick<OrderRow, "id" | "reference_id">> {
+  const intendedFrequency: IntendedFrequency =
+    input.type === "sponsorship"
+      ? (input.intendedFrequency ?? "one_time")
+      : "one_time";
+  const nextContactDate = computeNextContactDate(intendedFrequency);
+  const outreachComplete = intendedFrequency === "one_time";
+  const status = input.status ?? "pending";
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("orders")
+    .insert({
+      type: input.type,
+      item_ref: input.itemRef,
+      amount: input.amount,
+      currency: input.currency,
+      status,
+      reference_id: input.referenceId,
+      description: input.description ?? null,
+      intended_frequency: intendedFrequency,
+      next_contact_date: nextContactDate,
+      outreach_complete: outreachComplete,
+    })
+    .select("id, reference_id")
+    .single();
+
+  if (error || !data) {
+    throw new Error(
+      `Failed to create order: ${error?.message ?? "unknown error"}`
+    );
+  }
+
+  return data;
+}
 
 export async function getOrderById(orderId: string): Promise<OrderRow | null> {
   const supabase = getSupabaseAdmin();
@@ -12,6 +61,52 @@ export async function getOrderById(orderId: string): Promise<OrderRow | null> {
 
   if (error) {
     throw new Error(`Failed to load order: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function getOrderByReferenceId(
+  referenceId: string
+): Promise<OrderRow | null> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("orders")
+    .select("*")
+    .eq("reference_id", referenceId)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to load order by reference: ${error.message}`);
+  }
+
+  return data;
+}
+
+/**
+ * Finalize a WaafiPay `pending` order. Returns null if the row was not pending
+ * (missing, or already completed/failed — caller should treat as idempotent).
+ */
+export async function setWaafiPayOrderStatus(
+  orderId: string,
+  status: Extract<OrderStatus, "completed" | "failed">
+): Promise<OrderRow | null> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("orders")
+    .update({
+      status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", orderId)
+    .eq("status", "pending")
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(
+      `Failed to update WaafiPay order status: ${error.message}`
+    );
   }
 
   return data;
@@ -173,6 +268,22 @@ export async function markOutreachComplete(orderId: string): Promise<OrderRow> {
   }
 
   return data;
+}
+
+/** Live trees total for public display. Returns 0 if the row is missing. */
+export async function getImpactTreesCount(): Promise<number> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("impact_counter")
+    .select("trees_count")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to read impact counter: ${error.message}`);
+  }
+
+  return data ? Number(data.trees_count) : 0;
 }
 
 export async function incrementImpactCounter(by = 1): Promise<number> {

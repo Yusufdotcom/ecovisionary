@@ -46,7 +46,9 @@ export function PlantCard({ plant }: PlantCardProps) {
       </div>
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
-          <CardTitle className="font-heading text-xl">{plant.name}</CardTitle>
+          <CardTitle className="min-w-0 font-heading text-xl text-balance break-words">
+            {plant.name}
+          </CardTitle>
           <p className="shrink-0 font-medium text-primary">
             {formatPrice(plant.price)}
           </p>

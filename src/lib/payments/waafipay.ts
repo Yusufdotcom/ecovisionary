@@ -1,5 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 
+import { createPendingOrder } from "@/lib/orders";
 import type {
   CreatePurchaseInput,
   CreatePurchaseResult,
@@ -188,19 +189,34 @@ export class WaafiPayProvider implements PaymentProvider {
     }
 
     const hppUrl = data.params?.hppUrl;
-    const orderId = data.params?.orderId;
+    const waafiOrderId = data.params?.orderId;
     const referenceId = data.params?.referenceId ?? input.referenceId;
 
-    if (!hppUrl || !orderId) {
+    if (!hppUrl || !waafiOrderId) {
       throw new Error(
         "WaafiPay HPP_PURCHASE response missing hppUrl or orderId"
       );
     }
 
+    const orderType = input.orderType ?? "purchase";
+    const itemRef = input.itemRef ?? input.referenceId;
+    const order = await createPendingOrder({
+      type: orderType,
+      itemRef,
+      amount: input.amount,
+      currency: input.currency,
+      referenceId,
+      description: input.description
+        ? `${input.description} (WaafiPay ${waafiOrderId})`
+        : `WaafiPay ${waafiOrderId}`,
+      intendedFrequency: input.intendedFrequency,
+      status: "pending",
+    });
+
     return {
       hppUrl,
-      orderId,
-      referenceId,
+      orderId: order.id,
+      referenceId: order.reference_id,
       requestId,
       directPaymentLink: data.params?.directPaymentLink,
     };

@@ -30,12 +30,36 @@ export async function generateMetadata({
   const post = await getPostBySlug(slug);
 
   if (!post) {
-    return { title: "Post not found | EcoVisionary" };
+    return { title: "Post not found" };
   }
 
   return {
-    title: `${post.title} | EcoVisionary Blog`,
+    title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      type: "article",
+      publishedTime: post.publishedAt,
+      url: `/blog/${post.slug}`,
+      ...(post.imageSrc
+        ? {
+            images: [
+              {
+                url: post.imageSrc,
+                alt: post.imageAlt,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      ...(post.imageSrc ? { images: [post.imageSrc] } : {}),
+    },
   };
 }
 

@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { SkipLink } from "@/components/layout/SkipLink";
 
 export default function SiteLayout({
   children,
@@ -8,8 +9,15 @@ export default function SiteLayout({
 }>) {
   return (
     <>
+      <SkipLink />
       <Header />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <div
+        id="main-content"
+        tabIndex={-1}
+        className="flex flex-1 flex-col outline-none"
+      >
+        {children}
+      </div>
       <Footer />
     </>
   );

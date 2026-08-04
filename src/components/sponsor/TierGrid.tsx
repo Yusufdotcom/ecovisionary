@@ -35,9 +35,9 @@ export function TierGrid({ tiers }: TierGridProps) {
             Sponsorship tiers will appear here once published in Sanity Studio.
           </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {tiers.map((tier) => (
-              <li key={tier.id}>
+              <li key={tier.id} className="min-w-0">
                 <TierCard tier={tier} />
               </li>
             ))}

@@ -6,9 +6,10 @@ import { GardenStory } from "@/components/garden/GardenStory";
 import { getGardenGallery } from "@/sanity/lib/garden";
 
 export const metadata: Metadata = {
-  title: "Garden & Greenhouse | EcoVisionary",
+  title: "Garden & Greenhouse",
   description:
     "See how EcoVisionary children grow trees and plants in a shared garden and greenhouse.",
+  alternates: { canonical: "/garden" },
 };
 
 export default async function GardenPage() {

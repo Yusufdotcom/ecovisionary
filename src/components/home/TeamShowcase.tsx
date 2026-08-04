@@ -38,7 +38,7 @@ export async function TeamShowcase() {
 
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {members.map((member) => (
-            <li key={member.id}>
+            <li key={member.id} className="min-w-0">
               <TeamMemberCard member={member} size="sm" />
             </li>
           ))}

@@ -1,16 +1,18 @@
-"use client";
-
-import { CountUp } from "@/components/motion/CountUp";
+import { ImpactTreesCount } from "@/components/home/ImpactTreesCount";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
+import { getImpactTreesCount } from "@/lib/orders";
 
-const stats = [
-  { label: "Trees planted", value: 1240 },
-  { label: "Plants grown", value: 3580 },
-  { label: "Active sponsors", value: 186 },
-] as const;
+export async function ImpactCounter() {
+  let treesCount = 0;
+  let loadError = false;
 
-export function ImpactCounter() {
+  try {
+    treesCount = await getImpactTreesCount();
+  } catch {
+    loadError = true;
+  }
+
   return (
     <Section
       aria-labelledby="impact-heading"
@@ -24,21 +26,20 @@ export function ImpactCounter() {
         >
           Our impact so far
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-forest-100">
-          Placeholder totals — live numbers arrive once the impact counter is
-          wired up.
+        <p className="mx-auto mt-2 max-w-xl text-center text-sm text-primary-foreground/90">
+          {loadError
+            ? "Live totals will appear here once the impact counter is available."
+            : "Every verified purchase and sponsorship adds to this growing total."}
         </p>
-        <dl className="mt-10 grid gap-8 sm:grid-cols-3">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <dt className="text-sm tracking-wide text-forest-200 uppercase">
-                {stat.label}
-              </dt>
-              <dd className="mt-2 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
-                <CountUp to={stat.value} />
-              </dd>
-            </div>
-          ))}
+        <dl className="mt-10">
+          <div className="text-center">
+            <dt className="text-sm tracking-wide text-primary-foreground/90 uppercase">
+              Trees planted &amp; sponsored
+            </dt>
+            <dd className="mt-2 font-heading text-5xl font-semibold tracking-tight sm:text-6xl">
+              <ImpactTreesCount treesCount={treesCount} />
+            </dd>
+          </div>
         </dl>
       </Container>
     </Section>

@@ -7,9 +7,10 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 
 export const metadata: Metadata = {
-  title: "Contact & FAQ | EcoVisionary",
+  title: "Contact & FAQ",
   description:
     "Frequently asked questions about EcoVisionary and how to reach the team.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

@@ -169,7 +169,10 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  :where(a, button, input, select, textarea, summary, [role="button"]):focus-visible {
+    @apply outline-none;
   }
   body {
     @apply bg-background text-foreground;
