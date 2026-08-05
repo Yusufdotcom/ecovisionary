@@ -113,3 +113,6 @@ Work top to bottom. One task per loop iteration. Do not skip ahead.
       instructions) and verify the domain in the Vercel dashboard.
       → Domain on Vercel nameservers (ns1/ns2.vercel-dns.com); apex + www attached to
         ecovisionary project; www 200, apex → www redirect.
+- [x] Resend must not block critical flows + provider-aware env validation:
+      → email helpers soft-fail (warn + continue); instrumentation validates required
+        vars for active PAYMENT_PROVIDER only and warns on optional unset.
