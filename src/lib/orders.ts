@@ -270,12 +270,25 @@ export async function markOutreachComplete(orderId: string): Promise<OrderRow> {
   return data;
 }
 
-/** Live trees total for public display. Returns 0 if the row is missing. */
-export async function getImpactTreesCount(): Promise<number> {
+export type ImpactStats = {
+  treesPlanted: number;
+  plantsGrowing: number;
+  sponsors: number;
+};
+
+/** Pre-website movement baseline (EcoVisionary existed before the site). */
+const IMPACT_BASELINE = {
+  treesPlanted: 900,
+  plantsGrowing: 780,
+  sponsors: 1,
+} as const;
+
+/** Live public impact totals. Returns zeros if the row is missing. */
+export async function getImpactStats(): Promise<ImpactStats> {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("impact_counter")
-    .select("trees_count")
+    .select("*")
     .eq("id", 1)
     .maybeSingle();
 
@@ -283,14 +296,49 @@ export async function getImpactTreesCount(): Promise<number> {
     throw new Error(`Failed to read impact counter: ${error.message}`);
   }
 
-  return data ? Number(data.trees_count) : 0;
+  if (!data) {
+    return { ...IMPACT_BASELINE };
+  }
+
+  const row = data as {
+    trees_count?: number;
+    plants_growing_count?: number;
+    sponsors_count?: number;
+  };
+
+  return {
+    treesPlanted: Math.max(
+      Number(row.trees_count ?? 0),
+      IMPACT_BASELINE.treesPlanted
+    ),
+    plantsGrowing:
+      row.plants_growing_count == null
+        ? IMPACT_BASELINE.plantsGrowing
+        : Math.max(
+            Number(row.plants_growing_count),
+            IMPACT_BASELINE.plantsGrowing
+          ),
+    sponsors:
+      row.sponsors_count == null
+        ? IMPACT_BASELINE.sponsors
+        : Math.max(Number(row.sponsors_count), IMPACT_BASELINE.sponsors),
+  };
 }
 
-export async function incrementImpactCounter(by = 1): Promise<number> {
+/** @deprecated Prefer getImpactStats() */
+export async function getImpactTreesCount(): Promise<number> {
+  const stats = await getImpactStats();
+  return stats.treesPlanted;
+}
+
+export async function incrementImpactCounter(
+  by = 1,
+  options?: { incrementSponsors?: boolean }
+): Promise<number> {
   const supabase = getSupabaseAdmin();
   const { data: current, error: readError } = await supabase
     .from("impact_counter")
-    .select("trees_count")
+    .select("trees_count, sponsors_count")
     .eq("id", 1)
     .single();
 
@@ -300,11 +348,16 @@ export async function incrementImpactCounter(by = 1): Promise<number> {
     );
   }
 
-  const next = current.trees_count + by;
+  const nextTrees = current.trees_count + by;
+  const nextSponsors = options?.incrementSponsors
+    ? Number(current.sponsors_count) + by
+    : Number(current.sponsors_count);
+
   const { data, error } = await supabase
     .from("impact_counter")
     .update({
-      trees_count: next,
+      trees_count: nextTrees,
+      sponsors_count: nextSponsors,
       updated_at: new Date().toISOString(),
     })
     .eq("id", 1)

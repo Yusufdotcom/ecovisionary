@@ -32,6 +32,8 @@ export type OrderRow = {
 export type ImpactCounterRow = {
   id: number;
   trees_count: number;
+  plants_growing_count: number;
+  sponsors_count: number;
   updated_at: string;
 };
 
@@ -83,11 +85,15 @@ export type Database = {
         Insert: {
           id?: number;
           trees_count?: number;
+          plants_growing_count?: number;
+          sponsors_count?: number;
           updated_at?: string;
         };
         Update: {
           id?: number;
           trees_count?: number;
+          plants_growing_count?: number;
+          sponsors_count?: number;
           updated_at?: string;
         };
         Relationships: [];

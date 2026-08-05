@@ -1,17 +1,23 @@
-import { ImpactTreesCount } from "@/components/home/ImpactTreesCount";
+import { ImpactStatValue } from "@/components/home/ImpactStatValue";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
-import { getImpactTreesCount } from "@/lib/orders";
+import { getImpactStats } from "@/lib/orders";
 
 export async function ImpactCounter() {
-  let treesCount = 0;
+  let stats = { treesPlanted: 0, plantsGrowing: 0, sponsors: 0 };
   let loadError = false;
 
   try {
-    treesCount = await getImpactTreesCount();
+    stats = await getImpactStats();
   } catch {
     loadError = true;
   }
+
+  const items = [
+    { label: "Trees planted", value: stats.treesPlanted },
+    { label: "Plants growing", value: stats.plantsGrowing },
+    { label: "Active sponsors", value: stats.sponsors },
+  ] as const;
 
   return (
     <Section
@@ -29,17 +35,19 @@ export async function ImpactCounter() {
         <p className="mx-auto mt-2 max-w-xl text-center text-sm text-primary-foreground/90">
           {loadError
             ? "Live totals will appear here once the impact counter is available."
-            : "Every verified purchase and sponsorship adds to this growing total."}
+            : "Totals include the garden’s work before this site launched — and grow with every verified order."}
         </p>
-        <dl className="mt-10">
-          <div className="text-center">
-            <dt className="text-sm tracking-wide text-primary-foreground/90 uppercase">
-              Trees planted &amp; sponsored
-            </dt>
-            <dd className="mt-2 font-heading text-5xl font-semibold tracking-tight sm:text-6xl">
-              <ImpactTreesCount treesCount={treesCount} />
-            </dd>
-          </div>
+        <dl className="mt-10 grid gap-8 sm:grid-cols-3">
+          {items.map((item) => (
+            <div key={item.label} className="min-w-0 text-center">
+              <dt className="text-sm tracking-wide text-primary-foreground/90 uppercase">
+                {item.label}
+              </dt>
+              <dd className="mt-2 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+                <ImpactStatValue value={item.value} />
+              </dd>
+            </div>
+          ))}
         </dl>
       </Container>
     </Section>

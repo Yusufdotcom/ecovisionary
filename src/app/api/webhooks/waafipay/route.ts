@@ -123,7 +123,9 @@ export async function POST(request: Request) {
         });
       }
 
-      await incrementImpactCounter(1);
+      await incrementImpactCounter(1, {
+        incrementSponsors: updated.type === "sponsorship",
+      });
 
       let confirmationEmailSent = false;
       if (updated.buyer_email) {

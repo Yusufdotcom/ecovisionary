@@ -101,7 +101,9 @@ export async function POST(request: Request, context: RouteContext) {
     }
 
     const order = await setOrderStatus(id, "completed");
-    await incrementImpactCounter(1);
+    await incrementImpactCounter(1, {
+      incrementSponsors: order.type === "sponsorship",
+    });
 
     if (order.buyer_email) {
       await sendBuyerOrderConfirmationEmail({
