@@ -12,7 +12,7 @@ export function Mission() {
           Our mission
         </h2>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-          EcoVisionary is a children-led climate project. We grow trees and
+          EcoVisionary is a children-led climate social enterprise. We grow trees and
           plants in a shared garden and greenhouse, sell what we raise, and
           invite supporters to sponsor trees that expand our impact.
         </p>
